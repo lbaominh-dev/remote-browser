@@ -1,0 +1,19 @@
+{
+  "name": "remote-browser-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/server"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "npm --workspace=@remote-browser/server run dev",
+    "start": "npm --workspace=@remote-browser/server run start",
+    "typecheck": "npm --workspace=@remote-browser/server run typecheck",
+    "test": "npm --workspace=@remote-browser/server run test"
+  }
+}

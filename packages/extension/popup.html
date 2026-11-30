@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remote Browser Executor</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --danger: #ef4444;
+        --success: #22c55e;
+        --warn: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 14px;
+        width: 360px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 13px;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .badge .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .badge.connected {
+        border-color: rgba(34, 197, 94, 0.5);
+        color: #86efac;
+      }
+      .badge.connected .dot {
+        background: var(--success);
+      }
+
+      .badge.connecting {
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #fde68a;
+      }
+      .badge.connecting .dot {
+        background: var(--warn);
+      }
+
+      .badge.halted {
+        border-color: rgba(239, 68, 68, 0.55);
+        color: #fca5a5;
+      }
+      .badge.halted .dot {
+        background: var(--danger);
+      }
+
+      .badge.disconnected {
+        color: var(--muted);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+
+      .field {
+        margin-bottom: 9px;
+      }
+
+      .field:last-child {
+        margin-bottom: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      input {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--primary);
+      }
+
+      .token-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .token-row input {
+        flex: 1;
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      button {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--text);
+        background: var(--surface);
+      }
+
+      button:hover:not(:disabled) {
+        filter: brightness(1.1);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      button.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+
+      button.danger {
+        background: var(--danger);
+        border-color: var(--danger);
+      }
+
+      button.small {
+        padding: 6px 8px;
+        font-size: 11px;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: 95px 1fr;
+        row-gap: 6px;
+        column-gap: 8px;
+        font-size: 12px;
+      }
+
+      .status-label {
+        color: var(--muted);
+      }
+
+      .status-value {
+        word-break: break-all;
+        color: var(--text);
+      }
+
+      .error-box {
+        display: none;
+        margin-top: 8px;
+        padding: 7px 9px;
+        border-radius: 6px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #fca5a5;
+        font-size: 11px;
+        word-break: break-word;
+      }
+
+      .error-box.visible {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Remote Browser Executor</h1>
+      <span id="connBadge" class="badge disconnected">
+        <span class="dot"></span>
+        <span id="connLabel">Disconnected</span>
+      </span>
+    </header>
+
+    <div class="card">
+      <div class="field">
+        <label for="serverUrl">Server WebSocket URL</label>
+        <input id="serverUrl" type="text" placeholder="wss://your-server.example/ws" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pairingToken">Device Pairing Token</label>
+        <div class="token-row">
+          <input id="pairingToken" type="password" placeholder="Paste token from POST /api/devices" autocomplete="off" />
+          <button id="toggleTokenBtn" type="button" class="small">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="profileName">Profile / Label (optional)</label>
+        <input id="profileName" type="text" placeholder="e.g. fb-marketing-01" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="connectBtn" type="button" class="primary">Connect</button>
+      <button id="disconnectBtn" type="button" class="danger">Disconnect</button>
+    </div>
+
+    <div class="btn-row">
+      <button id="attachBtn" type="button">Attach Current Tab</button>
+      <button id="detachBtn" type="button">Detach Tab</button>
+    </div>
+
+    <div class="card">
+      <div class="status-grid">
+        <div class="status-label">Device</div>
+        <div id="deviceValue" class="status-value">Not authenticated</div>
+
+        <div class="status-label">Attached Tab</div>
+        <div id="attachedTabValue" class="status-value">None</div>
+
+        <div class="status-label">Last Heartbeat</div>
+        <div id="heartbeatValue" class="status-value">—</div>
+      </div>
+      <div id="errorBox" class="error-box"></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+services:
+  remote-browser-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: remote-browser-platform
+    restart: unless-stopped
+    stop_grace_period: 25s
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATA_DIR: "/app/data"
+      ADMIN_API_KEY: "${ADMIN_API_KEY}"
+      COMMAND_TIMEOUT_MS: "${COMMAND_TIMEOUT_MS:-30000}"
+      WS_AUTH_TIMEOUT_MS: "${WS_AUTH_TIMEOUT_MS:-5000}"
+      ZOMBIE_SWEEP_INTERVAL_MS: "${ZOMBIE_SWEEP_INTERVAL_MS:-30000}"
+      ZOMBIE_STALE_MS: "${ZOMBIE_STALE_MS:-45000}"
+      SHUTDOWN_DRAIN_TIMEOUT_MS: "${SHUTDOWN_DRAIN_TIMEOUT_MS:-15000}"
+      STARTUP_GRACE_MS: "${STARTUP_GRACE_MS:-30000}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    volumes:
+      - ./data:/app/data

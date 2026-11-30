@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Remote Browser Executor",
+  "version": "0.3.0",
+  "description": "Dumb CDP executor bridging a Chrome tab to Remote Browser Platform via WebSocket with MV3 resilience.",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Remote Browser Executor"
+  }
+}

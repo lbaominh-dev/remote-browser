@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "remote-browser-platform": {
+      "url": "http://localhost:3000/mcp",
+      "headers": {
+        "Authorization": "Bearer change-me-admin-api-key"
+      }
+    }
+  }
+}

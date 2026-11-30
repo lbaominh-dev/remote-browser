@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remote Browser Platform — Admin Console</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --bg-elevated: #111a2e;
+        --surface: #17233b;
+        --surface-hover: #1e2d4a;
+        --border: #263554;
+        --text: #e2e8f0;
+        --text-strong: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --green: #22c55e;
+        --amber: #f59e0b;
+        --red: #ef4444;
+        --purple: #a855f7;
+        --cyan: #06b6d4;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 13px;
+        line-height: 1.45;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        font-size: 12px;
+      }
+
+      /* Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 20px;
+        background: rgba(11, 17, 32, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: linear-gradient(135deg, #3b82f6, #06b6d4);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .brand-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-strong);
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Main container */
+      .container {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 18px 20px 40px;
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .kpi-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+
+      .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .kpi-value {
+        margin-top: 4px;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-strong);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-value.green { color: #86efac; }
+      .kpi-value.cyan { color: #67e8f9; }
+      .kpi-value.amber { color: #fde68a; }
+      .kpi-value.muted { color: var(--muted); }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 14px;
+      }
+
+      .tab-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab-btn:hover {
+        color: var(--text);
+      }
+
+      .tab-btn.active {
+        color: var(--text-strong);
+        border-bottom-color: var(--primary);
+      }
+
+      /* Toolbar */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      input[type='text'],
+      input[type='password'],
+      input[type='number'],
+      input[type='url'],
+      select,
+      textarea {
+        padding: 7px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        outline: none;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--primary);
+      }
+
+      .checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.16);
+        border-color: rgba(239, 68, 68, 0.45);
+        color: #fca5a5;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.28);
+      }
+
+      .btn-warn {
+        background: rgba(245, 158, 11, 0.16);
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #fde68a;
+      }
+
+      .btn-sm {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      /* Badges & Pills */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .pill-online_idle,
+      .pill-ok,
+      .pill-healthy {
+        border-color: rgba(34, 197, 94, 0.45);
+        background: rgba(34, 197, 94, 0.12);
+        color: #86efac;
+      }
+      .pill-online_idle .dot,
+      .pill-healthy .dot { background: var(--green); }
+
+      .pill-online_busy,
+      .pill-info {
+        border-color: rgba(6, 182, 212, 0.45);
+        background: rgba(6, 182, 212, 0.12);
+        color: #67e8f9;
+      }
+      .pill-online_busy .dot { background: var(--cyan); }
+
+      .pill-flagged,
+      .pill-warn,
+      .pill-halted {
+        border-color: rgba(245, 158, 11, 0.5);
+        background: rgba(245, 158, 11, 0.14);
+        color: #fde68a;
+      }
+      .pill-flagged .dot { background: var(--amber); }
+
+      .pill-paused {
+        border-color: rgba(168, 85, 247, 0.45);
+        background: rgba(168, 85, 247, 0.14);
+        color: #d8b4fe;
+      }
+      .pill-paused .dot { background: var(--purple); }
+
+      .pill-revoked,
+      .pill-error,
+      .pill-offline-health {
+        border-color: rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.14);
+        color: #fca5a5;
+      }
+      .pill-revoked .dot,
+      .pill-offline-health .dot { background: var(--red); }
+
+      .pill-offline {
+        color: var(--muted);
+      }
+
+      .tag-chip {
+        display: inline-block;
+        padding: 1px 6px;
+        margin: 1px 3px 1px 0;
+        border-radius: 4px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        color: #93c5fd;
+        font-size: 11px;
+      }
+
+      .mono {
+        font-family: var(--mono);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      /* Table */
+      .table-wrap {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        text-align: left;
+        padding: 10px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        background: rgba(23, 35, 59, 0.6);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(38, 53, 84, 0.55);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr.clickable {
+        cursor: pointer;
+      }
+
+      tbody tr.clickable:hover {
+        background: rgba(30, 45, 74, 0.45);
+      }
+
+      .actions-cell {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        max-width: 310px;
+      }
+
+      .url-clip {
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+      }
+
+      .flag-note {
+        margin-top: 4px;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        color: #fde68a;
+        font-size: 11px;
+        max-width: 260px;
+      }
+
+      .empty-state {
+        padding: 36px 20px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      /* Log details row */
+      .log-details-row td {
+        background: #0d1527;
+        padding: 10px 16px;
+      }
+
+      pre.json-view {
+        margin: 0;
+        padding: 10px;
+        border-radius: 6px;
+        background: #070c17;
+        border: 1px solid var(--border);
+        color: #cbd5e1;
+        font-family: var(--mono);
+        font-size: 11px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        animation: pulse 1.8s infinite;
+      }
+
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+        70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      }
+
+      /* Modals */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(4, 8, 18, 0.78);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 520px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      }
+
+      .modal.modal-lg {
+        max-width: 860px;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-strong);
+      }
+
+      .form-field {
+        margin-bottom: 12px;
+      }
+
+      .form-field label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .form-field input,
+      .form-field select,
+      .form-field textarea {
+        width: 100%;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .workflow-builder {
+        margin-bottom: 12px;
+        padding: 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .workflow-step {
+        min-width: 0;
+        margin: 0 0 12px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .workflow-step legend {
+        padding: 0 6px;
+        font-weight: 600;
+      }
+
+      .workflow-field {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .workflow-field span {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+
+      .workflow-field :is(input, select, textarea) {
+        width: 100%;
+      }
+
+      .job-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-width: 40rem;
+      }
+
+      .workflow-details summary {
+        cursor: pointer;
+      }
+
+      .workflow-details code {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .token-box {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #070c17;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        font-family: var(--mono);
+        font-size: 12px;
+        word-break: break-all;
+        color: #fde68a;
+        margin: 10px 0;
+      }
+
+      .alert {
+        padding: 9px 11px;
+        border-radius: 6px;
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+
+      .alert-warn {
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        color: #fde68a;
+      }
+
+      .alert-error {
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #fca5a5;
+      }
+
+      .screenshot-img {
+        display: block;
+        max-width: 100%;
+        max-height: 70vh;
+        margin: 0 auto;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+
+      /* Toast */
+      .toast-stack {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .toast {
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-strong);
+        font-size: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+
+      .toast.toast-error {
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #fca5a5;
+      }
+
+      .toast.toast-ok {
+        border-color: rgba(34, 197, 94, 0.55);
+        color: #86efac;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">RB</div>
+        <div>
+          <div class="brand-title">Remote Browser Platform</div>
+          <div class="brand-sub">Device Control &amp; Activity Observability</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="healthBadge" class="pill pill-offline">
+          <span class="dot"></span>
+          <span id="healthText">Checking...</span>
+        </span>
+        <span id="uptimeText" class="muted mono" style="font-size: 11px;">uptime —</span>
+        <button id="openWorkflowBtn" class="btn btn-primary" type="button">Run Workflow</button>
+        <button id="openAuthBtn" class="btn" type="button">API Key</button>
+        <button id="signOutBtn" class="btn btn-danger hidden" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Devices</div>
+          <div id="kpiTotal" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Online Idle</div>
+          <div id="kpiIdle" class="kpi-value green">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Online Busy</div>
+          <div id="kpiBusy" class="kpi-value cyan">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Flagged</div>
+          <div id="kpiFlagged" class="kpi-value amber">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Offline / Paused / Revoked</div>
+          <div id="kpiInactive" class="kpi-value muted">0</div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="tabs">
+        <button id="tabDevices" class="tab-btn active" type="button">Devices</button>
+        <button id="tabWorkflows" class="tab-btn" type="button">Workflows</button>
+        <button id="tabContent" class="tab-btn" type="button">Content</button>
+        <button id="tabJobs" class="tab-btn" type="button">Jobs</button>
+        <button id="tabLogs" class="tab-btn" type="button">
+          <span>Activity Logs</span>
+          <span id="liveDot" class="pulse-dot hidden" title="Live SSE stream active"></span>
+        </button>
+      </nav>
+
+      <!-- Devices Section -->
+      <section id="panelDevices">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input id="devSearch" type="text" placeholder="Search name or ID..." style="width: 190px;" />
+            <select id="devStateFilter">
+              <option value="">All states</option>
+              <option value="online_idle">online_idle</option>
+              <option value="online_busy">online_busy</option>
+              <option value="offline">offline</option>
+              <option value="flagged">flagged</option>
+              <option value="paused">paused</option>
+              <option value="revoked">revoked</option>
+            </select>
+            <input id="devTagFilter" type="text" placeholder="Filter tag..." style="width: 130px;" />
+            <label class="checkbox-label">
+              <input id="devOnlyOnline" type="checkbox" />
+              Only Online
+            </label>
+          </div>
+          <div class="toolbar-group">
+            <button id="refreshDevicesBtn" class="btn" type="button">Refresh</button>
+            <button id="addDeviceBtn" class="btn btn-primary" type="button">+ Add Device</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Device</th>
+                <th>Tags</th>
+                <th>Attached Tab / Debugger</th>
+                <th>Environment</th>
+                <th>Limit</th>
+                <th>Last Seen</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="devicesTbody">
+              <tr><td colspan="8" class="empty-state">Authenticate with your Admin API Key to load devices.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panelWorkflows" class="hidden">
+        <div class="toolbar">
+          <strong>Saved Workflows</strong>
+          <div class="toolbar-group">
+            <button id="refreshWorkflowsBtn" class="btn" type="button">Refresh</button>
+            <button id="newWorkflowBtn" class="btn btn-primary" type="button">+ New Workflow</button>
+          </div>
+        </div>
+
+        <form id="createWorkflowForm" class="workflow-builder hidden" aria-labelledby="createWorkflowTitle">
+          <h2 id="createWorkflowTitle" class="modal-title">New Workflow</h2>
+          <p class="muted">Add browser actions in the order they should run. Saving only stores the definition.</p>
+          <div id="createWorkflowError" class="alert alert-error hidden" role="alert"></div>
+          <div class="form-field">
+            <label for="newWorkflowName">Name</label>
+            <input id="newWorkflowName" type="text" required maxlength="100" placeholder="e.g. Look Up Order" />
+          </div>
+          <div class="form-field">
+            <label for="newWorkflowDescription">Description (optional)</label>
+            <textarea id="newWorkflowDescription" rows="2" maxlength="500"></textarea>
+          </div>
+          <div id="newWorkflowSteps"></div>
+          <button id="addWorkflowStepBtn" class="btn" type="button">+ Add Step</button>
+          <div class="modal-footer">
+            <button id="cancelWorkflowCreationBtn" class="btn" type="button">Cancel</button>
+            <button id="saveWorkflowBtn" class="btn btn-primary" type="submit">Save Workflow</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Steps</th><th>Created</th></tr>
+            </thead>
+            <tbody id="workflowsTbody">
+              <tr><td colspan="3" class="empty-state">Unlock the dashboard to view workflows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panelContent" class="hidden">
+        <div class="toolbar">
+          <strong>Post templates</strong>
+          <button id="refreshContentBtn" class="btn" type="button">Refresh</button>
+        </div>
+        <form id="postTemplateForm" class="workflow-builder">
+          <h3 id="templateFormTitle">New post template</h3>
+          <label class="workflow-field"><span>Title</span><input id="templateTitle" required maxlength="200" /></label>
+          <label class="workflow-field"><span>Post text</span><textarea id="templateContent" required rows="5" maxlength="4000"></textarea></label>
+          <div class="toolbar-group">
+            <button id="saveTemplateBtn" class="btn btn-primary" type="submit">Save template</button>
+            <button id="resetTemplateBtn" class="btn hidden" type="button">Cancel edit</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Post text</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="postTemplatesTbody"><tr><td colspan="4" class="empty-state">Unlock the dashboard to view templates.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panelJobs" class="hidden">
+        <div class="toolbar">
+          <strong>Job queue</strong>
+          <button id="refreshJobsBtn" class="btn" type="button">Refresh</button>
+        </div>
+        <form id="createJobForm" class="workflow-builder">
+          <h3>Queue a Facebook job</h3>
+          <label class="workflow-field"><span>Action</span>
+            <select id="jobWorkflow">
+              <option value="fb_create_post">Publish a saved post</option>
+              <option value="fb_comment_on_post">Comment on a post</option>
+            </select>
+          </label>
+          <div id="jobPostFields">
+            <label class="workflow-field"><span>Post template</span><select id="jobTemplate" required></select></label>
+            <div id="jobTemplatePreview" class="job-text muted"></div>
+            <label class="workflow-field"><span>Facebook group or home feed URLs</span>
+              <textarea id="jobPostTargets" required rows="4" aria-describedby="jobPostTargetsHelp" placeholder="https://www.facebook.com/groups/your-group/"></textarea>
+            </label>
+            <p id="jobPostTargetsHelp" class="muted">Enter one URL per line, up to 50. Each destination gets its own job.</p>
+          </div>
+          <div id="jobCommentFields" class="hidden">
+            <label class="workflow-field"><span>Facebook post permalinks</span>
+              <textarea id="jobCommentTargets" rows="4" aria-describedby="jobCommentTargetsHelp" placeholder="https://www.facebook.com/groups/your-group/posts/123/" disabled></textarea>
+            </label>
+            <p id="jobCommentTargetsHelp" class="muted">Enter one permalink per line, up to 50. Each post gets its own job with the same comment.</p>
+            <label class="workflow-field"><span>Comment</span><textarea id="jobCommentText" rows="3" maxlength="4000" disabled></textarea></label>
+          </div>
+          <label class="workflow-field"><span>Run on</span><select id="jobRunner" required></select></label>
+          <label class="workflow-field"><span>Schedule (local time; leave blank to run now)</span><input id="jobSchedule" type="datetime-local" /></label>
+          <div class="toolbar-group"><button id="queueJobBtn" class="btn btn-primary" type="submit">Queue posts</button></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Job</th><th>Browser</th><th>Scheduled</th><th>Status</th><th>Result</th></tr></thead>
+            <tbody id="jobsTbody"><tr><td colspan="5" class="empty-state">Unlock the dashboard to view jobs.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Activity Logs Section -->
+      <section id="panelLogs" class="hidden">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="logDeviceFilter" style="min-width: 150px;">
+              <option value="">All devices</option>
+            </select>
+            <select id="logCategoryFilter">
+              <option value="">All categories</option>
+              <option value="device">device</option>
+              <option value="command">command</option>
+              <option value="workflow">workflow</option>
+              <option value="auth">auth</option>
+              <option value="system">system</option>
+            </select>
+            <select id="logLevelFilter">
+              <option value="">All levels</option>
+              <option value="info">info</option>
+              <option value="warn">warn</option>
+              <option value="error">error</option>
+            </select>
+            <select id="logStatusFilter">
+              <option value="">All statuses</option>
+              <option value="ok">ok</option>
+              <option value="error">error</option>
+              <option value="halted">halted</option>
+            </select>
+            <input id="logSearchInput" type="text" placeholder="Search summary / action..." style="width: 200px;" />
+          </div>
+          <div class="toolbar-group">
+            <label class="checkbox-label">
+              <input id="liveStreamToggle" type="checkbox" checked />
+              Live Stream
+            </label>
+            <button id="refreshLogsBtn" class="btn" type="button">Refresh</button>
+            <button id="loadOlderLogsBtn" class="btn" type="button">Load Older</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Level / Status</th>
+                <th>Category</th>
+                <th>Device</th>
+                <th>Action</th>
+                <th>Duration</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="logsTbody">
+              <tr><td colspan="7" class="empty-state">No activity logs yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Auth Gate Modal -->
+    <div id="authModal" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">Admin API Key Required</h2>
+        </div>
+        <div id="authErrorBox" class="alert alert-error hidden"></div>
+        <div class="form-field">
+          <label for="apiKeyInput">ADMIN_API_KEY (stored locally in browser localStorage)</label>
+          <input id="apiKeyInput" type="password" placeholder="Enter your ADMIN_API_KEY" autocomplete="off" />
+        </div>
+        <div class="modal-footer">
+          <button id="saveAuthBtn" class="btn btn-primary" type="button">Unlock Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Device Modal -->
+    <div id="deviceModal" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="deviceModalTitle" class="modal-title">Add Device</h2>
+          <button class="btn btn-sm" type="button" data-close-modal="deviceModal">Close</button>
+        </div>
+        <div id="deviceFormError" class="alert alert-error hidden"></div>
+        <form id="deviceForm">
+          <input id="devEditMode" type="hidden" value="create" />
+          <div class="form-field">
+            <label for="devNameInput">Device Name *</label>
+            <input id="devNameInput" type="text" required placeholder="e.g. FB Marketing HCM 01" />
+          </div>
+          <div class="form-field" id="devIdFieldWrap">
+            <label for="devIdInput">Custom Device ID (optional)</label>
+            <input id="devIdInput" type="text" placeholder="Leave blank to auto-generate (dev-xxxxxxxx)" />
+          </div>
+          <div class="form-field">
+            <label for="devTagsInput">Tags (comma-separated)</label>
+            <input id="devTagsInput" type="text" placeholder="e.g. hcm, sales, fb-vn" />
+          </div>
+          <div class="form-field">
+            <label for="devLimitInput">Max Actions / Hour</label>
+            <input id="devLimitInput" type="number" min="1" max="1000" value="5" required />
+          </div>
+          <div class="form-field">
+            <label for="devDailyLimitInput">Max Actions / Day</label>
+            <input id="devDailyLimitInput" type="number" min="1" max="1000" value="20" required />
+          </div>
+          <div class="modal-footer">
+            <button class="btn" type="button" data-close-modal="deviceModal">Cancel</button>
+            <button id="deviceFormSubmitBtn" class="btn btn-primary" type="submit">Save Device</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- One-Time Pairing Token Modal -->
+    <div id="tokenModal" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="tokenModalTitle" class="modal-title">Device Pairing Token</h2>
+          <button class="btn btn-sm" type="button" data-close-modal="tokenModal">Close</button>
+        </div>
+        <div class="alert alert-warn">
+          Copy this pairing token now and paste it into the Chrome Extension popup. For security, the server stores only a SHA-256 hash and will never display this token again.
+        </div>
+        <div class="muted" style="font-size: 11px;">Device: <span id="tokenDeviceMeta" class="mono"></span></div>
+        <div id="tokenValueBox" class="token-box"></div>
+        <div class="modal-footer">
+          <button id="copyTokenBtn" class="btn btn-primary" type="button">Copy Token</button>
+          <button class="btn" type="button" data-close-modal="tokenModal">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screenshot Preview Modal -->
+    <div id="screenshotModal" class="modal-backdrop">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2 id="screenshotModalTitle" class="modal-title">Screenshot Preview</h2>
+          <button class="btn btn-sm" type="button" data-close-modal="screenshotModal">Close</button>
+        </div>
+        <div id="screenshotBody" style="text-align: center;"></div>
+      </div>
+    </div>
+
+    <!-- Workflow Runner Modal -->
+    <div id="workflowModal" class="modal-backdrop">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2 class="modal-title">Quick Workflow Runner</h2>
+          <button class="btn btn-sm" type="button" data-close-modal="workflowModal">Close</button>
+        </div>
+        <div id="wfErrorBox" class="alert alert-error hidden"></div>
+        <div id="wfFlagBanner" class="alert alert-warn hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span id="wfFlagText"></span>
+          <button id="wfClearFlagBtn" class="btn btn-sm btn-warn" type="button">Clear Flag</button>
+        </div>
+        <form id="wfForm">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-field">
+              <label for="wfDeviceSelect">Target Device *</label>
+              <select id="wfDeviceSelect" required></select>
+            </div>
+            <div class="form-field">
+              <label for="wfNameSelect">Workflow *</label>
+              <select id="wfNameSelect" required>
+                <option value="fb_warmup_feed">fb_warmup_feed</option>
+                <option value="fb_search_posts">fb_search_posts</option>
+                <option value="fb_comment_on_post">fb_comment_on_post</option>
+                <option value="fb_create_post">fb_create_post</option>
+                <option value="fb_search_and_comment">fb_search_and_comment</option>
+              </select>
+            </div>
+          </div>
+          <div id="wfDynamicFields"></div>
+          <div class="modal-footer">
+            <button class="btn" type="button" data-close-modal="workflowModal">Cancel</button>
+            <button id="wfSubmitBtn" class="btn btn-primary" type="submit">Run Workflow</button>
+          </div>
+        </form>
+        <div id="wfResultWrap" class="hidden" style="margin-top: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="font-size: 12px;">Workflow Output</strong>
+            <button id="wfViewScreenshotBtn" class="btn btn-sm hidden" type="button">View Debug Screenshot</button>
+          </div>
+          <pre id="wfResultJson" class="json-view"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack"></div>
+
+    <script type="module">
+      const STORAGE_KEY = 'rbp_admin_api_key';
+
+      const state = {
+        apiKey: localStorage.getItem(STORAGE_KEY) || '',
+        activeTab: 'devices',
+        devices: [],
+        logs: [],
+        expandedLogIds: new Set(),
+        sseAbort: null,
+        sseConnected: false,
+        latestWfScreenshot: null,
+        activeBlobUrl: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toast(message, kind = 'ok') {
+        const el = document.createElement('div');
+        el.className = `toast toast-${kind}`;
+        el.textContent = message;
+        $('toastStack').appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function formatRelativeTime(ts) {
+        if (!ts) return 'Never';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 5) return 'just now';
+        if (diffSec < 60) return `${diffSec}s ago`;
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+        return `${Math.floor(diffSec / 86400)}d ago`;
+      }
+
+      function formatTimestamp(ts) {
+        if (!ts) return '—';
+        return new Date(ts).toLocaleString();
+      }
+
+      function formatUptime(sec) {
+        if (typeof sec !== 'number') return 'uptime —';
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (h > 0) return `uptime ${h}h ${m}m`;
+        if (m > 0) return `uptime ${m}m ${s}s`;
+        return `uptime ${s}s`;
+      }
+
+      function openModal(id) {
+        $(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        $(id).classList.remove('open');
+        if (id === 'screenshotModal' && state.activeBlobUrl) {
+          URL.revokeObjectURL(state.activeBlobUrl);
+          state.activeBlobUrl = null;
+        }
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      async function apiRequest(url, options = {}) {
+        const headers = new Headers(options.headers || {});
+        if (state.apiKey) {
+          headers.set('Authorization', `Bearer ${state.apiKey}`);
+        }
+        if (options.body && !headers.has('Content-Type')) {
+          headers.set('Content-Type', 'application/json');
+        }
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401) {
+          stopSseStream();
+          openAuthModal('Unauthorized (401). Please enter a valid ADMIN_API_KEY.');
+          throw new Error('Unauthorized');
+        }
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      // --- Health ---
+      async function refreshHealth() {
+        try {
+          const res = await fetch('/health');
+          const data = await res.json();
+          const badge = $('healthBadge');
+          const text = $('healthText');
+          if (res.ok && data.ok) {
+            badge.className = 'pill pill-healthy';
+            text.textContent = 'Online';
+          } else if (data.shuttingDown) {
+            badge.className = 'pill pill-warn';
+            text.textContent = 'Shutting Down';
+          } else {
+            badge.className = 'pill pill-offline-health';
+            text.textContent = 'Degraded';
+          }
+          $('uptimeText').textContent = formatUptime(data.uptimeSec);
+        } catch {
+          $('healthBadge').className = 'pill pill-offline-health';
+          $('healthText').textContent = 'Offline';
+        }
+      }
+
+      // --- Auth ---
+      function openAuthModal(errorMessage = '') {
+        $('apiKeyInput').value = state.apiKey;
+        if (errorMessage) {
+          $('authErrorBox').textContent = errorMessage;
+          $('authErrorBox').classList.remove('hidden');
+        } else {
+          $('authErrorBox').classList.add('hidden');
+        }
+        openModal('authModal');
+      }
+
+      async function verifyAndUnlock(key) {
+        const trimmed = key.trim();
+        if (!trimmed) {
+          $('authErrorBox').textContent = 'API key cannot be empty.';
+          $('authErrorBox').classList.remove('hidden');
+          return;
+        }
+        try {
+          const res = await fetch('/api/devices', {
+            headers: { Authorization: `Bearer ${trimmed}` },
+          });
+          if (res.status === 401) {
+            $('authErrorBox').textContent = 'Invalid ADMIN_API_KEY.';
+            $('authErrorBox').classList.remove('hidden');
+            return;
+          }
+          state.apiKey = trimmed;
+          localStorage.setItem(STORAGE_KEY, trimmed);
+          $('signOutBtn').classList.remove('hidden');
+          closeModal('authModal');
+          toast('Authenticated successfully');
+          await Promise.all([
+            loadDevices(),
+            loadLogs(),
+            ...(state.activeTab === 'workflows' ? [loadWorkflows()] : []),
+            ...(state.activeTab === 'content' ? [loadPostTemplates()] : []),
+            ...(state.activeTab === 'jobs' ? [refreshJobsTab()] : []),
+          ]);
+          if ($('liveStreamToggle').checked) {
+            startSseStream();
+          }
+        } catch (err) {
+          $('authErrorBox').textContent = `Connection failed: ${err.message}`;
+          $('authErrorBox').classList.remove('hidden');
+        }
+      }
+
+      $('saveAuthBtn').addEventListener('click', () => verifyAndUnlock($('apiKeyInput').value));
+      $('apiKeyInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyAndUnlock($('apiKeyInput').value);
+      });
+      $('openAuthBtn').addEventListener('click', () => openAuthModal());
+      $('signOutBtn').addEventListener('click', () => {
+        stopSseStream();
+        state.apiKey = '';
+        state.devices = [];
+        state.logs = [];
+        closeWorkflowBuilder();
+        void loadWorkflows();
+        resetTemplateForm();
+        $('createJobForm').reset();
+        syncJobFields();
+        jobDevices = [];
+        void loadPostTemplates();
+        void loadJobs();
+        localStorage.removeItem(STORAGE_KEY);
+        $('signOutBtn').classList.add('hidden');
+        renderDevices();
+        renderLogs();
+        openAuthModal('Signed out.');
+      });
+
+      // --- Tabs ---
+      function switchTab(tab) {
+        state.activeTab = tab;
+        for (const name of ['Devices', 'Workflows', 'Content', 'Jobs', 'Logs']) {
+          const selected = tab === name.toLowerCase();
+          $('tab' + name).classList.toggle('active', selected);
+          $('panel' + name).classList.toggle('hidden', !selected);
+        }
+        if (tab === 'workflows') void loadWorkflows();
+        if (tab === 'content') void loadPostTemplates();
+        if (tab === 'jobs') void refreshJobsTab();
+        if (tab === 'logs' && state.apiKey && state.logs.length === 0) {
+          void loadLogs();
+        }
+      }
+
+      $('tabDevices').addEventListener('click', () => switchTab('devices'));
+      $('tabWorkflows').addEventListener('click', () => switchTab('workflows'));
+      $('tabContent').addEventListener('click', () => switchTab('content'));
+      $('tabJobs').addEventListener('click', () => switchTab('jobs'));
+      $('tabLogs').addEventListener('click', () => switchTab('logs'));
+
+      // --- Devices ---
+      function updateKpis() {
+        const list = state.devices;
+        const idle = list.filter((d) => d.state === 'online_idle').length;
+        const busy = list.filter((d) => d.state === 'online_busy').length;
+        const flagged = list.filter((d) => d.state === 'flagged').length;
+        const inactive = list.filter((d) =>
+          ['offline', 'paused', 'revoked'].includes(d.state)
+        ).length;
+
+        $('kpiTotal').textContent = String(list.length);
+        $('kpiIdle').textContent = String(idle);
+        $('kpiBusy').textContent = String(busy);
+        $('kpiFlagged').textContent = String(flagged);
+        $('kpiInactive').textContent = String(inactive);
+      }
+
+      function populateDeviceSelects() {
+        const logSel = $('logDeviceFilter');
+        const prevLogVal = logSel.value;
+        logSel.innerHTML =
+          '<option value="">All devices</option>' +
+          state.devices
+            .map(
+              (d) =>
+                `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${escapeHtml(d.id)})</option>`
+            )
+            .join('');
+        logSel.value = prevLogVal;
+
+        const wfSel = $('wfDeviceSelect');
+        const prevWfVal = wfSel.value;
+        const sorted = [...state.devices].sort((a, b) => Number(b.online) - Number(a.online));
+        wfSel.innerHTML = sorted.length
+          ? sorted
+              .map(
+                (d) =>
+                  `<option value="${escapeHtml(d.id)}">[${escapeHtml(d.state)}] ${escapeHtml(d.name)} (${escapeHtml(d.id)})</option>`
+              )
+              .join('')
+          : '<option value="">No devices registered</option>';
+        if (prevWfVal && state.devices.some((d) => d.id === prevWfVal)) {
+          wfSel.value = prevWfVal;
+        }
+      }
+
+      async function loadDevices() {
+        if (!state.apiKey) return;
+        const params = new URLSearchParams();
+        const st = $('devStateFilter').value;
+        const tag = $('devTagFilter').value.trim();
+        if (st) params.set('state', st);
+        if (tag) params.set('tag', tag);
+        if ($('devOnlyOnline').checked) params.set('only_online', 'true');
+
+        const qs = params.toString();
+        const res = await apiRequest(`/api/devices${qs ? `?${qs}` : ''}`);
+        if (res.ok && Array.isArray(res.data.data)) {
+          state.devices = res.data.data;
+          updateKpis();
+          populateDeviceSelects();
+          renderDevices();
+        }
+      }
+
+      function renderDevices() {
+        const tbody = $('devicesTbody');
+        if (!state.apiKey) {
+          tbody.innerHTML =
+            '<tr><td colspan="8" class="empty-state">Authenticate with your Admin API Key to manage devices.</td></tr>';
+          return;
+        }
+
+        const search = $('devSearch').value.trim().toLowerCase();
+        const filtered = state.devices.filter((d) => {
+          if (!search) return true;
+          return d.name.toLowerCase().includes(search) || d.id.toLowerCase().includes(search);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="8" class="empty-state">No matching devices found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((d) => {
+            const tagsHtml = d.tags.length
+              ? d.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')
+              : '<span class="muted">—</span>';
+
+            const tabHtml = d.debugger_attached
+              ? `<div><span class="pill pill-ok">Tab #${escapeHtml(d.attached_tab_id)}</span></div>` +
+                (d.attached_tab_url
+                  ? `<span class="url-clip mono muted" style="font-size:11px;margin-top:3px;" title="${escapeHtml(d.attached_tab_url)}">${escapeHtml(d.attached_tab_url)}</span>`
+                  : '')
+              : `<span class="muted">${d.online ? 'No tab attached' : '—'}</span>`;
+
+            const envParts = [
+              d.meta?.chromeVersion ? `Chrome ${d.meta.chromeVersion}` : '',
+              d.meta?.os || '',
+              d.meta?.lastIp || '',
+            ].filter(Boolean);
+            const envHtml = envParts.length
+              ? `<span class="mono" style="font-size:11px;">${escapeHtml(envParts.join(' · '))}</span>`
+              : '<span class="muted">—</span>';
+
+            const flagNoteHtml =
+              d.status === 'flagged' && d.meta?.flagReason
+                ? `<div class="flag-note"><strong>${escapeHtml(d.meta.flagType || 'FLAGGED')}:</strong> ${escapeHtml(d.meta.flagReason)}</div>`
+                : '';
+
+            const canPauseToggle = d.status === 'active' || d.status === 'paused';
+            const pauseLabel = d.status === 'paused' ? 'Resume' : 'Pause';
+
+            return `
+              <tr>
+                <td>
+                  <span class="pill pill-${escapeHtml(d.state)}">
+                    <span class="dot"></span>
+                    ${escapeHtml(d.state)}
+                  </span>
+                </td>
+                <td>
+                  <div style="font-weight:600;color:var(--text-strong);">${escapeHtml(d.name)}</div>
+                  <div class="mono muted" style="font-size:11px;">${escapeHtml(d.id)}</div>
+                  ${flagNoteHtml}
+                </td>
+                <td>${tagsHtml}</td>
+                <td>${tabHtml}</td>
+                <td>${envHtml}</td>
+                <td class="mono">${escapeHtml(d.max_actions_per_hour)}/hr · ${escapeHtml(d.max_actions_per_day)}/day</td>
+                <td title="${escapeHtml(formatTimestamp(d.last_seen_at))}">${escapeHtml(formatRelativeTime(d.last_seen_at))}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn btn-sm" data-action="edit" data-id="${escapeHtml(d.id)}">Edit</button>
+                    ${canPauseToggle ? `<button class="btn btn-sm" data-action="toggle-pause" data-id="${escapeHtml(d.id)}">${pauseLabel}</button>` : ''}
+                    ${d.status === 'flagged' ? `<button class="btn btn-sm btn-warn" data-action="clear-flag" data-id="${escapeHtml(d.id)}">Clear Flag</button>` : ''}
+                    <button class="btn btn-sm" data-action="rotate" data-id="${escapeHtml(d.id)}">Rotate Token</button>
+                    ${d.online ? `<button class="btn btn-sm" data-action="screenshot" data-id="${escapeHtml(d.id)}">Screenshot</button>` : ''}
+                    <button class="btn btn-sm" data-action="logs" data-id="${escapeHtml(d.id)}">Logs</button>
+                    ${d.status !== 'revoked' ? `<button class="btn btn-sm btn-danger" data-action="revoke" data-id="${escapeHtml(d.id)}">Revoke</button>` : ''}
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHtml(d.id)}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      $('devicesTbody').addEventListener('click', async (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const device = state.devices.find((d) => d.id === id);
+        if (!device) return;
+
+        try {
+          if (action === 'edit') {
+            openDeviceModal('edit', device);
+          } else if (action === 'toggle-pause') {
+            const nextStatus = device.status === 'paused' ? 'active' : 'paused';
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Update failed');
+            toast(`Device ${nextStatus === 'paused' ? 'paused' : 'resumed'}`);
+            await loadDevices();
+          } else if (action === 'clear-flag') {
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ clear_flag: true }),
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Clear flag failed');
+            toast('Anomaly flag cleared');
+            await loadDevices();
+          } else if (action === 'rotate') {
+            if (!confirm(`Rotate pairing token for "${device.name}" (${id})? Active connection will be disconnected.`)) return;
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}/rotate-token`, {
+              method: 'POST',
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Rotate failed');
+            showTokenModal('Token Rotated', res.data.data.device, res.data.data.pairing_token);
+            await loadDevices();
+          } else if (action === 'revoke') {
+            if (!confirm(`Permanently revoke "${device.name}" (${id})? This cannot be undone.`)) return;
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}/revoke`, {
+              method: 'POST',
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Revoke failed');
+            toast('Device revoked', 'error');
+            await loadDevices();
+          } else if (action === 'delete') {
+            if (!confirm(`Delete device "${device.name}" (${id}) from SQLite?`)) return;
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Delete failed');
+            toast('Device deleted');
+            await loadDevices();
+          } else if (action === 'screenshot') {
+            btn.disabled = true;
+            try {
+              const res = await apiRequest(`/api/clients/${encodeURIComponent(id)}/screenshot`, {
+                method: 'POST',
+                body: JSON.stringify({ format: 'png' }),
+              });
+              if (!res.ok) throw new Error(res.data?.error?.message || 'Screenshot failed');
+              showBase64Screenshot(`Live Screenshot — ${device.name} (${id})`, res.data.data.format || 'png', res.data.data.data);
+            } finally {
+              btn.disabled = false;
+            }
+          } else if (action === 'logs') {
+            $('logDeviceFilter').value = id;
+            switchTab('logs');
+            await loadLogs();
+          }
+        } catch (err) {
+          toast(err.message || String(err), 'error');
+        }
+      });
+
+      function openDeviceModal(mode, device = null) {
+        $('deviceFormError').classList.add('hidden');
+        $('devEditMode').value = mode;
+        if (mode === 'create') {
+          $('deviceModalTitle').textContent = 'Add Device';
+          $('devIdFieldWrap').classList.remove('hidden');
+          $('devNameInput').value = '';
+          $('devIdInput').value = '';
+          $('devTagsInput').value = '';
+          $('devLimitInput').value = '5';
+          $('devDailyLimitInput').value = '20';
+          $('deviceFormSubmitBtn').textContent = 'Create Device';
+        } else {
+          $('deviceModalTitle').textContent = `Edit Device (${device.id})`;
+          $('devIdFieldWrap').classList.add('hidden');
+          $('devIdInput').value = device.id;
+          $('devNameInput').value = device.name;
+          $('devTagsInput').value = (device.tags || []).join(', ');
+          $('devLimitInput').value = String(device.max_actions_per_hour || 5);
+          $('devDailyLimitInput').value = String(device.max_actions_per_day || 20);
+          $('deviceFormSubmitBtn').textContent = 'Save Changes';
+        }
+        openModal('deviceModal');
+      }
+
+      function showTokenModal(title, device, token) {
+        $('tokenModalTitle').textContent = title;
+        $('tokenDeviceMeta').textContent = `${device.name} (${device.id})`;
+        $('tokenValueBox').textContent = token;
+        openModal('tokenModal');
+      }
+
+      $('copyTokenBtn').addEventListener('click', async () => {
+        const token = $('tokenValueBox').textContent;
+        try {
+          await navigator.clipboard.writeText(token);
+          toast('Pairing token copied to clipboard');
+        } catch {
+          toast('Select and copy the token manually', 'error');
+        }
+      });
+
+      $('addDeviceBtn').addEventListener('click', () => openDeviceModal('create'));
+      $('refreshDevicesBtn').addEventListener('click', () => void loadDevices());
+      $('devSearch').addEventListener('input', () => renderDevices());
+      $('devStateFilter').addEventListener('change', () => void loadDevices());
+      $('devTagFilter').addEventListener('change', () => void loadDevices());
+      $('devOnlyOnline').addEventListener('change', () => void loadDevices());
+
+      $('deviceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('deviceFormError').classList.add('hidden');
+        const mode = $('devEditMode').value;
+        const name = $('devNameInput').value.trim();
+        const id = $('devIdInput').value.trim();
+        const tags = $('devTagsInput')
+          .value.split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        const max_actions_per_hour = Number($('devLimitInput').value);
+        const max_actions_per_day = Number($('devDailyLimitInput').value);
+
+        try {
+          if (mode === 'create') {
+            const payload = { name, tags, max_actions_per_hour, max_actions_per_day };
+            if (id) payload.id = id;
+            const res = await apiRequest('/api/devices', {
+              method: 'POST',
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Create failed');
+            closeModal('deviceModal');
+            showTokenModal('Device Created — One-Time Pairing Token', res.data.data.device, res.data.data.pairing_token);
+            await loadDevices();
+          } else {
+            const res = await apiRequest(`/api/devices/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ name, tags, max_actions_per_hour, max_actions_per_day }),
+            });
+            if (!res.ok) throw new Error(res.data?.error?.message || 'Update failed');
+            closeModal('deviceModal');
+            toast('Device updated');
+            await loadDevices();
+          }
+        } catch (err) {
+          $('deviceFormError').textContent = err.message || String(err);
+          $('deviceFormError').classList.remove('hidden');
+        }
+      });
+
+      // --- Screenshots ---
+      function showBase64Screenshot(title, format, base64Data) {
+        $('screenshotModalTitle').textContent = title;
+        $('screenshotBody').innerHTML = '';
+        const img = document.createElement('img');
+        img.className = 'screenshot-img';
+        img.alt = title;
+        img.src = `data:image/${format};base64,${base64Data}`;
+        $('screenshotBody').appendChild(img);
+        openModal('screenshotModal');
+      }
+
+      async function openSavedScreenshot(filename) {
+        try {
+          const res = await fetch(`/api/screenshots/${encodeURIComponent(filename)}`, {
+            headers: { Authorization: `Bearer ${state.apiKey}` },
+          });
+          if (!res.ok) {
+            throw new Error(`Failed to fetch screenshot (${res.status})`);
+          }
+          const blob = await res.blob();
+          if (state.activeBlobUrl) URL.revokeObjectURL(state.activeBlobUrl);
+          state.activeBlobUrl = URL.createObjectURL(blob);
+          $('screenshotModalTitle').textContent = `Debug Screenshot — ${filename}`;
+          $('screenshotBody').innerHTML = '';
+          const img = document.createElement('img');
+          img.className = 'screenshot-img';
+          img.alt = filename;
+          img.src = state.activeBlobUrl;
+          $('screenshotBody').appendChild(img);
+          openModal('screenshotModal');
+        } catch (err) {
+          toast(err.message || String(err), 'error');
+        }
+      }
+
+      // --- Activity Logs & Live SSE ---
+      function buildLogFilterParams(extra = {}) {
+        const params = new URLSearchParams();
+        const deviceId = $('logDeviceFilter').value;
+        const category = $('logCategoryFilter').value;
+        const level = $('logLevelFilter').value;
+        const status = $('logStatusFilter').value;
+        const search = $('logSearchInput').value.trim();
+
+        if (deviceId) params.set('device_id', deviceId);
+        if (category) params.set('category', category);
+        if (level) params.set('level', level);
+        if (status) params.set('status', status);
+        if (search) params.set('search', search);
+        params.set('limit', '100');
+        for (const [k, v] of Object.entries(extra)) {
+          if (v !== undefined && v !== null) params.set(k, String(v));
+        }
+        return params;
+      }
+
+      function matchesCurrentLogFilters(rec) {
+        const deviceId = $('logDeviceFilter').value;
+        const category = $('logCategoryFilter').value;
+        const level = $('logLevelFilter').value;
+        const status = $('logStatusFilter').value;
+        const search = $('logSearchInput').value.trim().toLowerCase();
+
+        if (deviceId && rec.device_id !== deviceId) return false;
+        if (category && rec.category !== category) return false;
+        if (level && rec.level !== level) return false;
+        if (status && rec.status !== status) return false;
+        if (search) {
+          const hay = `${rec.summary} ${rec.action} ${rec.device_id || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      }
+
+      async function loadLogs(appendOlder = false) {
+        if (!state.apiKey) return;
+        const extra = {};
+        if (appendOlder && state.logs.length > 0) {
+          const oldest = state.logs[state.logs.length - 1];
+          extra.before_id = oldest.id;
+        }
+        const params = buildLogFilterParams(extra);
+        const res = await apiRequest(`/api/logs?${params.toString()}`);
+        if (res.ok && Array.isArray(res.data.data)) {
+          if (appendOlder) {
+            const existingIds = new Set(state.logs.map((l) => l.id));
+            const next = res.data.data.filter((l) => !existingIds.has(l.id));
+            state.logs = [...state.logs, ...next];
+            if (next.length === 0) toast('No older logs available');
+          } else {
+            state.logs = res.data.data;
+          }
+          renderLogs();
+        }
+      }
+
+      function renderLogs() {
+        const tbody = $('logsTbody');
+        if (state.logs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No activity logs matching current filters.</td></tr>';
+          return;
+        }
+
+        const rows = [];
+        for (const rec of state.logs) {
+          const isExpanded = state.expandedLogIds.has(rec.id);
+          const durationStr = rec.duration_ms !== null ? `${rec.duration_ms}ms` : '—';
+          const badgeClass =
+            rec.status === 'halted'
+              ? 'pill-halted'
+              : rec.level === 'error' || rec.status === 'error'
+                ? 'pill-error'
+                : rec.level === 'warn'
+                  ? 'pill-warn'
+                  : 'pill-ok';
+
+          rows.push(`
+            <tr class="clickable" data-log-id="${rec.id}">
+              <td class="mono muted" style="font-size:11px;white-space:nowrap;" title="${escapeHtml(formatTimestamp(rec.ts))}">${escapeHtml(new Date(rec.ts).toLocaleTimeString())}</td>
+              <td><span class="pill ${badgeClass}">${escapeHtml(rec.level)} / ${escapeHtml(rec.status)}</span></td>
+              <td><span class="pill">${escapeHtml(rec.category)}</span></td>
+              <td class="mono" style="font-size:11px;">${escapeHtml(rec.device_id || '—')}</td>
+              <td class="mono" style="font-size:11px;color:var(--text-strong);">${escapeHtml(rec.action)}</td>
+              <td class="mono muted" style="font-size:11px;">${escapeHtml(durationStr)}</td>
+              <td>${escapeHtml(rec.summary)}</td>
+            </tr>
+          `);
+
+          if (isExpanded) {
+            const screenshotName =
+              typeof rec.details?.debug_screenshot === 'string' && rec.details.debug_screenshot
+                ? rec.details.debug_screenshot.split(/[\\/]/).pop()
+                : null;
+            const screenshotBtn = screenshotName
+              ? `<div style="margin-bottom:8px;"><button class="btn btn-sm btn-primary" type="button" data-screenshot="${escapeHtml(screenshotName)}">View Debug Screenshot (${escapeHtml(screenshotName)})</button></div>`
+              : '';
+            rows.push(`
+              <tr class="log-details-row">
+                <td colspan="7">
+                  ${screenshotBtn}
+                  <pre class="json-view">${escapeHtml(JSON.stringify(rec.details || {}, null, 2))}</pre>
+                </td>
+              </tr>
+            `);
+          }
+        }
+        tbody.innerHTML = rows.join('');
+      }
+
+      $('logsTbody').addEventListener('click', (event) => {
+        const shotBtn = event.target.closest('button[data-screenshot]');
+        if (shotBtn) {
+          event.stopPropagation();
+          void openSavedScreenshot(shotBtn.getAttribute('data-screenshot'));
+          return;
+        }
+        const row = event.target.closest('tr[data-log-id]');
+        if (!row) return;
+        const id = Number(row.getAttribute('data-log-id'));
+        if (state.expandedLogIds.has(id)) {
+          state.expandedLogIds.delete(id);
+        } else {
+          state.expandedLogIds.add(id);
+        }
+        renderLogs();
+      });
+
+      function stopSseStream() {
+        if (state.sseAbort) {
+          state.sseAbort.abort();
+          state.sseAbort = null;
+        }
+        state.sseConnected = false;
+        $('liveDot').classList.add('hidden');
+      }
+
+      async function startSseStream() {
+        stopSseStream();
+        if (!state.apiKey || !$('liveStreamToggle').checked) return;
+
+        const controller = new AbortController();
+        state.sseAbort = controller;
+
+        try {
+          const res = await fetch('/api/logs/stream', {
+            headers: { Authorization: `Bearer ${state.apiKey}` },
+            signal: controller.signal,
+          });
+          if (res.status === 401) {
+            stopSseStream();
+            openAuthModal('Unauthorized (401). Please re-enter ADMIN_API_KEY.');
+            return;
+          }
+          if (!res.ok || !res.body) {
+            throw new Error(`SSE status ${res.status}`);
+          }
+
+          state.sseConnected = true;
+          $('liveDot').classList.remove('hidden');
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const frames = buffer.split('\n\n');
+            buffer = frames.pop() || '';
+
+            for (const frame of frames) {
+              const dataLines = frame
+                .split('\n')
+                .filter((line) => line.startsWith('data:'))
+                .map((line) => line.slice(5).trim());
+              if (dataLines.length === 0) continue;
+
+              try {
+                const record = JSON.parse(dataLines.join('\n'));
+                if (matchesCurrentLogFilters(record)) {
+                  if (!state.logs.some((l) => l.id === record.id)) {
+                    state.logs.unshift(record);
+                    if (state.logs.length > 500) state.logs.length = 500;
+                    renderLogs();
+                  }
+                }
+                if (record.category === 'device') {
+                  void loadDevices();
+                }
+              } catch {
+                // Ignore malformed SSE data lines.
+              }
+            }
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        } finally {
+          if (state.sseAbort === controller) {
+            state.sseConnected = false;
+            $('liveDot').classList.add('hidden');
+            if ($('liveStreamToggle').checked && state.apiKey) {
+              setTimeout(() => void startSseStream(), 3000);
+            }
+          }
+        }
+      }
+
+      $('liveStreamToggle').addEventListener('change', () => {
+        if ($('liveStreamToggle').checked) {
+          void startSseStream();
+        } else {
+          stopSseStream();
+        }
+      });
+      $('refreshLogsBtn').addEventListener('click', () => void loadLogs(false));
+      $('loadOlderLogsBtn').addEventListener('click', () => void loadLogs(true));
+      ['logDeviceFilter', 'logCategoryFilter', 'logLevelFilter', 'logStatusFilter'].forEach((id) => {
+        $(id).addEventListener('change', () => void loadLogs(false));
+      });
+      let logSearchTimer = null;
+      $('logSearchInput').addEventListener('input', () => {
+        clearTimeout(logSearchTimer);
+        logSearchTimer = setTimeout(() => void loadLogs(false), 250);
+      });
+
+      // --- Saved Workflows ---
+      const workflowActions = {
+        navigate: {
+          label: 'Open URL',
+          fields: '<label class="workflow-field"><span>URL</span><input name="url" type="url" required maxlength="2048" placeholder="https://example.com" /></label>',
+        },
+        click: {
+          label: 'Click',
+          fields: '<label class="workflow-field"><span>CSS selector</span><input name="selector" type="text" required maxlength="1000" placeholder="#search-button" /></label>',
+        },
+        type: {
+          label: 'Type text',
+          fields: `
+            <label class="workflow-field"><span>CSS selector</span><input name="selector" type="text" required maxlength="1000" placeholder="#order-id" /></label>
+            <label class="workflow-field"><span>Text</span><textarea name="text" rows="2" maxlength="4000"></textarea></label>
+            <label class="checkbox-label"><input name="clearFirst" type="checkbox" /> Clear the field first</label>`,
+        },
+        scroll: {
+          label: 'Scroll',
+          fields: `
+            <label class="workflow-field"><span>Scroll count</span><input name="steps" type="number" min="1" max="30" value="3" required /></label>
+            <label class="workflow-field"><span>Pixels per scroll (positive down, negative up)</span><input name="deltaY" type="number" value="500" required /></label>`,
+        },
+        press_key: {
+          label: 'Press a key',
+          fields: '<label class="workflow-field"><span>Key</span><input name="key" type="text" required maxlength="40" placeholder="Enter" /></label>',
+        },
+        snapshot: { label: 'Take a page snapshot', fields: '' },
+        screenshot: {
+          label: 'Take a screenshot',
+          fields: `
+            <label class="workflow-field"><span>Format</span><select name="format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+            <label class="checkbox-label"><input name="fullPage" type="checkbox" /> Capture full page</label>`,
+        },
+      };
+      const maxWorkflowSteps = 50;
+      let workflowListRequest;
+      let savingWorkflow = false;
+
+      function renderWorkflows(workflows) {
+        if (!workflows.length) {
+          $('workflowsTbody').innerHTML = '<tr><td colspan="3" class="empty-state">No saved workflows yet.</td></tr>';
+          return;
+        }
+        $('workflowsTbody').innerHTML = workflows.map((workflow) => {
+          const steps = workflow.steps.map(({ action, params }) =>
+            `<li>${escapeHtml(workflowActions[action]?.label ?? action)} <code>${escapeHtml(JSON.stringify(params))}</code></li>`
+          ).join('');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(workflow.name)}</strong><div class="muted">${escapeHtml(workflow.description)}</div></td>
+              <td>
+                <details class="workflow-details">
+                  <summary>${workflow.steps.length} ${workflow.steps.length === 1 ? 'step' : 'steps'}</summary>
+                  <ol>${steps}</ol>
+                </details>
+              </td>
+              <td>${escapeHtml(formatTimestamp(workflow.created_at))}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      async function loadWorkflows() {
+        workflowListRequest?.abort();
+        if (!state.apiKey) {
+          $('workflowsTbody').innerHTML = '<tr><td colspan="3" class="empty-state">Unlock the dashboard to view workflows.</td></tr>';
+          return;
+        }
+
+        const request = new AbortController();
+        workflowListRequest = request;
+        try {
+          const res = await apiRequest('/api/workflows', { signal: request.signal });
+          if (request.signal.aborted) return;
+          if (!res.ok) throw new Error(res.data.error?.message || 'Could not load workflows.');
+          renderWorkflows(res.data.data);
+        } catch (err) {
+          if (request.signal.aborted) return;
+          $('workflowsTbody').innerHTML = `<tr><td colspan="3" class="empty-state">${escapeHtml(err.message)}</td></tr>`;
+        } finally {
+          if (workflowListRequest === request) workflowListRequest = undefined;
+        }
+      }
+
+      function syncWorkflowStepControls() {
+        const steps = [...$('newWorkflowSteps').children];
+        steps.forEach((step, index) => {
+          const label = `Step ${index + 1}`;
+          step.querySelector('legend').textContent = label;
+          const up = step.querySelector('[data-move="up"]');
+          const down = step.querySelector('[data-move="down"]');
+          up.disabled = index === 0;
+          up.setAttribute('aria-label', `Move ${label.toLowerCase()} up`);
+          down.disabled = index === steps.length - 1;
+          down.setAttribute('aria-label', `Move ${label.toLowerCase()} down`);
+          step.querySelector('[data-remove]').setAttribute('aria-label', `Remove ${label.toLowerCase()}`);
+        });
+        $('addWorkflowStepBtn').disabled = steps.length >= maxWorkflowSteps;
+        $('saveWorkflowBtn').disabled = savingWorkflow || steps.length === 0;
+      }
+
+      function addWorkflowStep(focus = false) {
+        const container = $('newWorkflowSteps');
+        if (container.children.length >= maxWorkflowSteps) return;
+        const step = document.createElement('fieldset');
+        step.className = 'workflow-step';
+        step.innerHTML = `
+          <legend></legend>
+          <label class="workflow-field">
+            <span>Action</span>
+            <select>
+              ${Object.entries(workflowActions).map(([action, item]) =>
+                `<option value="${action}">${item.label}</option>`
+              ).join('')}
+            </select>
+          </label>
+          <div data-workflow-params></div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" data-move="up">Move Up</button>
+            <button type="button" class="btn btn-sm" data-move="down">Move Down</button>
+            <button type="button" class="btn btn-sm" data-remove>Remove</button>
+          </div>`;
+        const action = step.querySelector('select');
+        const renderParams = () => {
+          step.querySelector('[data-workflow-params]').innerHTML = workflowActions[action.value].fields;
+        };
+        action.addEventListener('change', renderParams);
+        step.querySelector('[data-move="up"]').addEventListener('click', () => {
+          step.previousElementSibling?.before(step);
+          syncWorkflowStepControls();
+          action.focus();
+        });
+        step.querySelector('[data-move="down"]').addEventListener('click', () => {
+          step.nextElementSibling?.after(step);
+          syncWorkflowStepControls();
+          action.focus();
+        });
+        step.querySelector('[data-remove]').addEventListener('click', () => {
+          step.remove();
+          syncWorkflowStepControls();
+          $('addWorkflowStepBtn').focus();
+        });
+        renderParams();
+        container.appendChild(step);
+        syncWorkflowStepControls();
+        if (focus) action.focus();
+      }
+
+      function closeWorkflowBuilder() {
+        const form = $('createWorkflowForm');
+        form.reset();
+        form.classList.add('hidden');
+        $('createWorkflowError').classList.add('hidden');
+        $('newWorkflowSteps').replaceChildren();
+        syncWorkflowStepControls();
+      }
+
+      $('refreshWorkflowsBtn').addEventListener('click', () => void loadWorkflows());
+      $('newWorkflowBtn').addEventListener('click', () => {
+        if (!state.apiKey) {
+          openAuthModal();
+          return;
+        }
+        const form = $('createWorkflowForm');
+        if (form.classList.contains('hidden')) {
+          addWorkflowStep();
+          form.classList.remove('hidden');
+        }
+        $('newWorkflowName').focus();
+      });
+      $('addWorkflowStepBtn').addEventListener('click', () => addWorkflowStep(true));
+      $('cancelWorkflowCreationBtn').addEventListener('click', () => {
+        closeWorkflowBuilder();
+        $('newWorkflowBtn').focus();
+      });
+
+      $('createWorkflowForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (savingWorkflow || !state.apiKey || !$('newWorkflowSteps').children.length) return;
+        const steps = [...$('newWorkflowSteps').children].map((step) => {
+          const params = Object.fromEntries([...step.querySelectorAll('[data-workflow-params] [name]')].map((field) => [
+            field.name,
+            field.type === 'checkbox' ? field.checked : field.type === 'number' ? field.valueAsNumber : field.value,
+          ]));
+          return { action: step.querySelector('select').value, params };
+        });
+        const errorBox = $('createWorkflowError');
+        errorBox.classList.add('hidden');
+        const apiKey = state.apiKey;
+        savingWorkflow = true;
+        $('cancelWorkflowCreationBtn').disabled = true;
+        syncWorkflowStepControls();
+        try {
+          const res = await apiRequest('/api/workflows', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: $('newWorkflowName').value,
+              description: $('newWorkflowDescription').value,
+              steps,
+            }),
+          });
+          if (state.apiKey !== apiKey) return;
+          if (!res.ok) {
+            const error = res.data.error;
+            const issue = error?.details?.[0];
+            const path = issue?.path ?? [];
+            const field = path[0] === 'steps' && typeof path[1] === 'number'
+              ? `Step ${path[1] + 1}${path[3] ? ` (${path[3]})` : ''}`
+              : path.join('.');
+            throw new Error(issue ? `${field ? `${field}: ` : ''}${issue.message}` : error?.message || 'Could not save workflow.');
+          }
+          closeWorkflowBuilder();
+          if (state.activeTab === 'workflows') $('newWorkflowBtn').focus();
+          toast('Workflow saved');
+          await loadWorkflows();
+        } catch (err) {
+          if (state.apiKey !== apiKey) return;
+          errorBox.textContent = err.message;
+          errorBox.classList.remove('hidden');
+        } finally {
+          savingWorkflow = false;
+          $('cancelWorkflowCreationBtn').disabled = false;
+          syncWorkflowStepControls();
+        }
+      });
+
+      // --- Quick Workflow Runner ---
+      function renderWorkflowFields() {
+        const wf = $('wfNameSelect').value;
+        const container = $('wfDynamicFields');
+        if (wf === 'fb_warmup_feed') {
+          container.innerHTML = `
+            <div class="form-field">
+              <label for="wfWarmupSeconds">Warmup Seconds</label>
+              <input id="wfWarmupSeconds" type="number" min="0" max="300" value="15" />
+            </div>
+          `;
+        } else if (wf === 'fb_search_posts') {
+          container.innerHTML = `
+            <div class="form-field">
+              <label for="wfKeyword">Keyword *</label>
+              <input id="wfKeyword" type="text" required placeholder="e.g. thuê nhà Hà Nội" />
+            </div>
+            <div class="form-field">
+              <label for="wfMaxScrolls">Max Scrolls</label>
+              <input id="wfMaxScrolls" type="number" min="1" max="30" value="3" />
+            </div>
+          `;
+        } else if (wf === 'fb_comment_on_post') {
+          container.innerHTML = `
+            <div class="form-field">
+              <label for="wfPostUrl">Post URL *</label>
+              <input id="wfPostUrl" type="url" required placeholder="https://www.facebook.com/..." />
+            </div>
+            <div class="form-field">
+              <label for="wfCommentText">Comment Text *</label>
+              <textarea id="wfCommentText" rows="3" required placeholder="Enter comment..."></textarea>
+            </div>
+          `;
+        } else if (wf === 'fb_create_post') {
+          container.innerHTML = `
+            <div class="form-field">
+              <label for="wfTargetUrl">Target URL</label>
+              <input id="wfTargetUrl" type="url" value="https://www.facebook.com/" />
+            </div>
+            <div class="form-field">
+              <label for="wfContent">Post Content *</label>
+              <textarea id="wfContent" rows="4" required placeholder="Write post content..."></textarea>
+            </div>
+          `;
+        } else if (wf === 'fb_search_and_comment') {
+          container.innerHTML = `
+            <div class="form-field">
+              <label for="wfKeyword">Keyword *</label>
+              <input id="wfKeyword" type="text" required placeholder="e.g. tìm phòng trọ" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-field">
+                <label for="wfMaxScrolls">Max Scrolls</label>
+                <input id="wfMaxScrolls" type="number" min="1" max="30" value="3" />
+              </div>
+              <div class="form-field">
+                <label for="wfWarmupSeconds">Warmup Seconds</label>
+                <input id="wfWarmupSeconds" type="number" min="0" max="300" value="10" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="wfCommentText">Comment Text *</label>
+              <textarea id="wfCommentText" rows="3" required placeholder="Enter comment..."></textarea>
+            </div>
+          `;
+        }
+      }
+
+      function updateWorkflowFlagBanner() {
+        const clientId = $('wfDeviceSelect').value;
+        const dev = state.devices.find((d) => d.id === clientId);
+        if (dev && dev.status === 'flagged') {
+          const type = dev.meta?.flagType || 'ANOMALY';
+          const reason = dev.meta?.flagReason || 'Device is flagged for manual review';
+          $('wfFlagText').textContent =
+            `Device is flagged (${type}): ${reason}. Fix the issue in Chrome, then click Clear Flag to run again.`;
+          $('wfFlagBanner').classList.remove('hidden');
+        } else {
+          $('wfFlagBanner').classList.add('hidden');
+        }
+      }
+
+      $('openWorkflowBtn').addEventListener('click', () => {
+        $('wfErrorBox').classList.add('hidden');
+        $('wfResultWrap').classList.add('hidden');
+        populateDeviceSelects();
+        renderWorkflowFields();
+        updateWorkflowFlagBanner();
+        openModal('workflowModal');
+      });
+
+      $('wfDeviceSelect').addEventListener('change', () => updateWorkflowFlagBanner());
+      $('wfNameSelect').addEventListener('change', () => renderWorkflowFields());
+
+      $('wfClearFlagBtn').addEventListener('click', async () => {
+        const clientId = $('wfDeviceSelect').value;
+        if (!clientId) return;
+        try {
+          const res = await apiRequest(`/api/devices/${encodeURIComponent(clientId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ clear_flag: true }),
+          });
+          if (!res.ok) throw new Error(res.data?.error?.message || 'Clear flag failed');
+          toast('Anomaly flag cleared — you can run the workflow now');
+          await loadDevices();
+          updateWorkflowFlagBanner();
+        } catch (err) {
+          toast(err.message || String(err), 'error');
+        }
+      });
+
+      $('wfViewScreenshotBtn').addEventListener('click', () => {
+        if (state.latestWfScreenshot) {
+          void openSavedScreenshot(state.latestWfScreenshot);
+        }
+      });
+
+      $('wfForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('wfErrorBox').classList.add('hidden');
+        const workflow = $('wfNameSelect').value;
+        const client_id = $('wfDeviceSelect').value;
+        if (!client_id) {
+          $('wfErrorBox').textContent = 'Please select a target device.';
+          $('wfErrorBox').classList.remove('hidden');
+          return;
+        }
+
+        let input = {};
+        if (workflow === 'fb_warmup_feed') {
+          input = { warmup_seconds: Number($('wfWarmupSeconds').value) };
+        } else if (workflow === 'fb_search_posts') {
+          input = { keyword: $('wfKeyword').value.trim(), max_scrolls: Number($('wfMaxScrolls').value) };
+        } else if (workflow === 'fb_comment_on_post') {
+          input = { post_url: $('wfPostUrl').value.trim(), comment_text: $('wfCommentText').value };
+        } else if (workflow === 'fb_create_post') {
+          input = { target_url: $('wfTargetUrl').value.trim(), content: $('wfContent').value };
+        } else if (workflow === 'fb_search_and_comment') {
+          input = {
+            keyword: $('wfKeyword').value.trim(),
+            max_scrolls: Number($('wfMaxScrolls').value),
+            warmup_seconds: Number($('wfWarmupSeconds').value),
+            comment_text: $('wfCommentText').value,
+          };
+        }
+
+        $('wfSubmitBtn').disabled = true;
+        $('wfSubmitBtn').textContent = 'Running...';
+        try {
+          const res = await apiRequest('/api/workflows/run', {
+            method: 'POST',
+            body: JSON.stringify({ workflow, client_id, input }),
+          });
+          $('wfResultWrap').classList.remove('hidden');
+          $('wfResultJson').textContent = JSON.stringify(res.data, null, 2);
+
+          const shot = res.data?.debug_screenshot;
+          if (typeof shot === 'string' && shot) {
+            state.latestWfScreenshot = shot.split(/[\\/]/).pop();
+            $('wfViewScreenshotBtn').classList.remove('hidden');
+          } else {
+            state.latestWfScreenshot = null;
+            $('wfViewScreenshotBtn').classList.add('hidden');
+          }
+
+          if (res.ok) {
+            toast(`Workflow ${workflow} completed`);
+          } else {
+            toast(`Workflow ${workflow} ended with status ${res.status}`, 'error');
+          }
+          await loadDevices();
+          updateWorkflowFlagBanner();
+        } catch (err) {
+          $('wfErrorBox').textContent = err.message || String(err);
+          $('wfErrorBox').classList.remove('hidden');
+        } finally {
+          $('wfSubmitBtn').disabled = false;
+          $('wfSubmitBtn').textContent = 'Run Workflow';
+        }
+      });
+
+
+      // --- Post templates and job queue ---
+      let postTemplates = [];
+      let jobDevices = [];
+      let editingTemplateId = null;
+      let templateLoad = 0;
+      let jobsLoad = 0;
+
+      async function jobApi(url, options) {
+        const res = await apiRequest(url, options);
+        if (!res.ok) {
+          const error = res.data.error;
+          const issue = error?.details?.[0];
+          const field = issue?.path?.[0];
+          const prefix = typeof issue?.path?.[1] === 'number' && (field === 'target_urls' || field === 'post_urls')
+            ? `${field === 'post_urls' ? 'Permalink' : 'Destination'} ${issue.path[1] + 1}: ` : '';
+          throw new Error(prefix + (issue?.message ?? error?.message ?? 'Request failed'));
+        }
+        return res.data.data;
+      }
+
+      function keepSelected(select, placeholder, options) {
+        const previous = select.value;
+        select.replaceChildren(new Option(placeholder, ''), ...options.map(([value, label]) => new Option(label, value)));
+        if (options.some(([value]) => value === previous)) select.value = previous;
+      }
+
+      function renderJobChoices() {
+        const deviceOptions = jobDevices.filter((device) => device.status !== 'revoked');
+        const tags = [...new Set(deviceOptions.flatMap((device) => device.tags))].sort();
+        keepSelected($('jobRunner'), 'Choose a device or tag', [
+          ...deviceOptions.map((device) => [
+            JSON.stringify({ device_id: device.id }), `Device: ${device.name} (${device.id})`,
+          ]),
+          ...tags.map((tag) => [JSON.stringify({ target_tag: tag }), 'Tag: ' + tag]),
+        ]);
+        keepSelected($('jobTemplate'), 'Choose a post template', postTemplates
+          .filter((item) => !item.archived).map((item) => [item.id, item.title]));
+        renderJobTemplatePreview();
+      }
+
+      function renderJobTemplatePreview() {
+        $('jobTemplatePreview').textContent = postTemplates.find((item) => item.id === $('jobTemplate').value)?.content ?? '';
+      }
+
+      function renderPostTemplates() {
+        $('postTemplatesTbody').innerHTML = postTemplates.map((item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.title)}</strong></td>
+            <td><details><summary>View text</summary><div class="job-text">${escapeHtml(item.content)}</div></details></td>
+            <td>${item.archived ? 'Archived' : 'Available'}</td>
+            <td>
+              <button class="btn btn-sm" type="button" data-template-edit="${escapeHtml(item.id)}">Edit</button>
+              <button class="btn btn-sm" type="button" data-template-archive="${escapeHtml(item.id)}">${item.archived ? 'Restore' : 'Archive'}</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="4" class="empty-state">No post templates yet.</td></tr>';
+      }
+
+      async function loadPostTemplates() {
+        const request = ++templateLoad;
+        if (!state.apiKey) {
+          postTemplates = [];
+          renderJobChoices();
+          $('postTemplatesTbody').innerHTML = '<tr><td colspan="4" class="empty-state">Unlock the dashboard to view templates.</td></tr>';
+          return;
+        }
+        try {
+          const data = await jobApi('/api/post-templates');
+          if (request !== templateLoad) return;
+          postTemplates = data;
+          renderPostTemplates();
+          renderJobChoices();
+        } catch (err) {
+          if (request === templateLoad) toast(err.message, 'error');
+        }
+      }
+
+      function resetTemplateForm() {
+        editingTemplateId = null;
+        $('postTemplateForm').reset();
+        $('templateFormTitle').textContent = 'New post template';
+        $('resetTemplateBtn').classList.add('hidden');
+      }
+
+      $('refreshContentBtn').addEventListener('click', () => void loadPostTemplates());
+      $('resetTemplateBtn').addEventListener('click', resetTemplateForm);
+      $('postTemplateForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = $('saveTemplateBtn');
+        button.disabled = true;
+        try {
+          await jobApi(editingTemplateId ? `/api/post-templates/${encodeURIComponent(editingTemplateId)}` : '/api/post-templates', {
+            method: editingTemplateId ? 'PATCH' : 'POST',
+            body: JSON.stringify({ title: $('templateTitle').value, content: $('templateContent').value }),
+          });
+          resetTemplateForm();
+          await loadPostTemplates();
+          toast('Post template saved');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('postTemplatesTbody').addEventListener('click', async (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const item = postTemplates.find((entry) => entry.id === (button.dataset.templateEdit || button.dataset.templateArchive));
+        if (!item) return;
+        if (button.dataset.templateEdit) {
+          editingTemplateId = item.id;
+          $('templateFormTitle').textContent = 'Edit post template';
+          $('templateTitle').value = item.title;
+          $('templateContent').value = item.content;
+          $('resetTemplateBtn').classList.remove('hidden');
+          $('templateTitle').focus();
+          return;
+        }
+        button.disabled = true;
+        try {
+          await jobApi(`/api/post-templates/${encodeURIComponent(item.id)}`, {
+            method: 'PATCH', body: JSON.stringify({ archived: !item.archived }),
+          });
+          await loadPostTemplates();
+          toast(item.archived ? 'Template restored' : 'Template archived');
+        } catch (err) {
+          toast(err.message, 'error');
+          button.disabled = false;
+        }
+      });
+
+      function syncJobFields() {
+        const isPost = $('jobWorkflow').value === 'fb_create_post';
+        $('queueJobBtn').textContent = isPost ? 'Queue posts' : 'Queue comments';
+        for (const [field, active] of [['jobPostFields', isPost], ['jobCommentFields', !isPost]]) {
+          $(field).classList.toggle('hidden', !active);
+          for (const input of $(field).querySelectorAll('input, select, textarea')) {
+            input.disabled = !active;
+            input.required = active;
+          }
+        }
+      }
+
+      const jobWaitLabels = {
+        SCHEDULED: 'Waiting for scheduled time',
+        HUB_STARTING: 'Hub is starting',
+        MATCHING_INTERACTION: 'Waiting for the matching job',
+        NO_IDLE_DEVICE: 'No matching idle browser',
+        RATE_LIMIT: 'Matching browsers reached their action limit',
+        AWAITING_DISPATCH: 'Waiting for the scheduler',
+      };
+      const jobErrorLabels = {
+        DUPLICATE_INTERACTION: 'This action already ran or needs review',
+        SERVER_CRASHED_DURING_SUBMIT: 'Hub restarted after submission started',
+        CANCELLED: 'Cancelled before dispatch',
+      };
+
+      function resultLink(raw) {
+        try {
+          const url = new URL(raw);
+          if (url.protocol === 'https:' && url.hostname === 'www.facebook.com') {
+            return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">Open on Facebook</a>`;
+          }
+        } catch { /* An older job may not contain a Facebook result URL. */ }
+        return '';
+      }
+
+      function renderJobs(jobs) {
+        $('jobsTbody').innerHTML = jobs.map((job) => {
+          const isPost = job.workflow === 'fb_create_post';
+          const label = isPost ? job.payload.post_title || 'Publish post'
+            : job.workflow === 'fb_comment_on_post' ? 'Comment on post' : job.workflow;
+          const preview = job.payload.content ?? job.payload.comment_text;
+          const status = job.needs_review ? 'Needs review' : job.error_reason === 'CANCELLED' ? 'Cancelled'
+            : { pending: 'Pending', running: 'Running', done: 'Done', failed: 'Failed' }[job.status];
+          const detail = job.needs_review ? 'Check Facebook before trying again.'
+            : jobWaitLabels[job.wait_reason] ?? job.stage ?? '';
+          const reason = jobErrorLabels[job.error_reason] ?? job.error_message ?? job.error_reason;
+          const browser = jobDevices.find((device) => device.id === job.device_id)?.name ?? job.device_id;
+          return `<tr>
+            <td><strong>${escapeHtml(label)}</strong><div class="muted">${escapeHtml(job.payload.target_url ?? job.payload.post_url)}</div>
+              ${preview ? `<details><summary>View text</summary><div class="job-text">${escapeHtml(preview)}</div></details>` : ''}</td>
+            <td>${escapeHtml(browser ?? (job.payload.target_tag ? 'Tag: ' + job.payload.target_tag : '—'))}</td>
+            <td>${job.scheduled_at === null ? 'Run now' : escapeHtml(formatTimestamp(job.scheduled_at))}</td>
+            <td><strong>${escapeHtml(status)}</strong><div class="muted">${escapeHtml(detail)}</div></td>
+            <td>${resultLink(job.result_url)}${reason ? `<div>${escapeHtml(reason)}</div>` : ''}
+              ${job.status === 'pending' ? `<button class="btn btn-sm" type="button" data-cancel-job="${escapeHtml(job.id)}">Cancel</button>` : ''}</td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="5" class="empty-state">No jobs yet.</td></tr>';
+      }
+
+      async function loadJobs({ quiet = false } = {}) {
+        const request = ++jobsLoad;
+        if (!state.apiKey) {
+          $('jobsTbody').innerHTML = '<tr><td colspan="5" class="empty-state">Unlock the dashboard to view jobs.</td></tr>';
+          return;
+        }
+        try {
+          const jobs = await jobApi('/api/jobs');
+          if (request === jobsLoad) renderJobs(jobs);
+        } catch (err) {
+          if (request === jobsLoad && !quiet) toast(err.message, 'error');
+        }
+      }
+
+      async function refreshJobsTab() {
+        const key = state.apiKey;
+        if (key) {
+          try {
+            const [devices] = await Promise.all([jobApi('/api/devices'), loadPostTemplates()]);
+            if (state.apiKey !== key) return;
+            jobDevices = devices;
+            renderJobChoices();
+          } catch (err) {
+            if (state.apiKey === key) toast(err.message, 'error');
+          }
+        }
+        await loadJobs();
+      }
+
+      $('jobWorkflow').addEventListener('change', syncJobFields);
+      $('jobTemplate').addEventListener('change', renderJobTemplatePreview);
+      $('refreshJobsBtn').addEventListener('click', () => void refreshJobsTab());
+      const readUrlLines = (id) => $(id).value.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+      $('createJobForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = $('queueJobBtn');
+        button.disabled = true;
+        try {
+          const workflow = $('jobWorkflow').value;
+          const target = JSON.parse($('jobRunner').value);
+          const schedule = $('jobSchedule').value;
+          const scheduled_at = schedule ? new Date(schedule).getTime() : undefined;
+          if (Number.isNaN(scheduled_at)) throw new Error('Enter a valid schedule time');
+          const input = workflow === 'fb_create_post'
+            ? { post_template_id: $('jobTemplate').value, target_urls: readUrlLines('jobPostTargets') }
+            : { post_urls: readUrlLines('jobCommentTargets'), comment_text: $('jobCommentText').value };
+          const queued = await jobApi('/api/jobs', { method: 'POST', body: JSON.stringify({ workflow, ...target, scheduled_at, ...input }) });
+          $('createJobForm').reset();
+          syncJobFields();
+          renderJobTemplatePreview();
+          await loadJobs();
+          toast(Array.isArray(queued) && queued.length > 1 ? `${queued.length} jobs queued` : 'Job queued');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $('jobsTbody').addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-cancel-job]');
+        if (!button) return;
+        button.disabled = true;
+        try {
+          await jobApi(`/api/jobs/${encodeURIComponent(button.dataset.cancelJob)}/cancel`, { method: 'POST' });
+          toast('Job cancelled');
+        } catch (err) {
+          toast(err.message, 'error');
+        } finally {
+          await loadJobs();
+        }
+      });
+
+      // --- Bootstrap ---
+      void refreshHealth();
+      setInterval(() => void refreshHealth(), 10_000);
+      setInterval(() => {
+        if (state.apiKey && state.activeTab === 'jobs') void loadJobs({ quiet: true });
+      }, 5_000);
+      setInterval(() => {
+        if (state.apiKey && state.activeTab === 'devices') {
+          void loadDevices();
+        }
+      }, 15_000);
+
+      if (state.apiKey) {
+        $('signOutBtn').classList.remove('hidden');
+        void loadDevices();
+        void loadLogs();
+        void startSseStream();
+      } else {
+        openAuthModal();
+      }
+    </script>
+  </body>
+</html>
